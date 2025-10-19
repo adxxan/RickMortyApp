@@ -1,9 +1,9 @@
 package com.geeks.rickmortyapp.data.model
 
-import java.io.Serializable
+import com.google.gson.annotations.SerializedName
 
 data class CharacterResponse(
-    val results: List<Character>
+    @SerializedName("results") val results: List<Character>
 )
 
 data class Character(
@@ -11,18 +11,12 @@ data class Character(
     val name: String,
     val status: String,
     val species: String,
-    val gender: String,
-    val image: String,
+    val type: String?,
+    val gender: String?,
     val origin: Origin,
-    val location: Location
-) : Serializable
+    val location: Location,
+    val image: String
+)
 
-data class Origin(
-    val name: String,
-    val url: String
-) : Serializable
-
-data class Location(
-    val name: String,
-    val url: String
-) : Serializable
+data class Origin(val name: String)
+data class Location(val name: String)

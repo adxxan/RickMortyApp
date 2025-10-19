@@ -3,8 +3,8 @@ package com.geeks.rickmortyapp.presentation.mainUI
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import coil.load
-import com.geeks.rickmortyapp.data.model.Character
 import com.geeks.rickmortyapp.databinding.ActivityCharacterDetailBinding
+import com.geeks.rickmortyapp.domain.model.Character
 
 class CharacterDetailActivity : AppCompatActivity() {
 
@@ -15,14 +15,16 @@ class CharacterDetailActivity : AppCompatActivity() {
         binding = ActivityCharacterDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val character = intent.getSerializableExtra("character") as Character
+        val character = intent.getParcelableExtra<Character>("character")
 
-        binding.name.text = character.name
-        binding.status.text = character.status
-        binding.species.text = character.species
-        binding.gender.text = character.gender
-        binding.origin.text = character.origin.name
-        binding.location.text = character.location.name
-        binding.image.load(character.image)
+        character?.let {
+            binding.nameTextView.text = it.name
+            binding.statusTextView.text = it.status
+            binding.speciesTextView.text = it.species
+            binding.genderTextView.text = it.gender
+            binding.originTextView.text = it.origin
+            binding.locationTextView.text = it.location
+            binding.imageView.load(it.image)
+        }
     }
 }

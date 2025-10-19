@@ -1,41 +1,54 @@
 package com.geeks.rickmortyapp.presentation.mainUI
 
-import android.content.Intent
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.geeks.rickmortyapp.data.api.RickAndMortyApiService
+import com.geeks.rickmortyapp.data.repository.CharacterRepositoryImpl
 import com.geeks.rickmortyapp.databinding.ActivityMainBinding
+import com.geeks.rickmortyapp.domain.usecase.GetAllCharactersUseCase
 import com.geeks.rickmortyapp.presentation.ui.character.CharacterViewModel
+import com.geeks.rickmortyapp.presentation.ui.character.CharacterViewModelFactory
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: CharacterViewModel by viewModel()
     private lateinit var adapter: CharacterAdapter
+
+    private val viewModel: CharacterViewModel by viewModels {
+        CharacterViewModelFactory(
+            GetAllCharactersUseCase(
+                CharacterRepositoryImpl(RickAndMortyApiService.api)
+            )
+        )
+    }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        adapter = CharacterAdapter { character ->
-            val intent = Intent(this, CharacterDetailActivity::class.java)
-            intent.putExtra("character", character)
-            startActivity(intent)
-        }
+        setupRecyclerView()
+        observeCharacters()
+        viewModel.loadCharacters()
+    }
 
+    private fun setupRecyclerView() {
+        adapter = CharacterAdapter()
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
+    }
 
+    private fun observeCharacters() {
         lifecycleScope.launch {
-            viewModel.characters.collect { list ->
+            viewModel.characters.collectLatest { list ->
                 adapter.submitList(list)
             }
         }
-
-        viewModel.loadCharacters()
     }
 }
