@@ -13,4 +13,9 @@ class CharacterRepositoryImpl(
         val response = api.getAllCharacters()
         return CharacterMapper.mapList(response.results)
     }
+
+    override suspend fun getCharacterById(id: Int): Character {
+        val response = api.getCharacterById(id)
+        return CharacterMapper.map(response)
+    }
 }
