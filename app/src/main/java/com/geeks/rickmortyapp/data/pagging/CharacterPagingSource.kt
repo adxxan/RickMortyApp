@@ -6,6 +6,7 @@ import com.geeks.rickmortyapp.data.api.RickAndMortyApi
 import com.geeks.rickmortyapp.data.mapper.CharacterMapper
 import com.geeks.rickmortyapp.domain.model.Character
 
+
 class CharacterPagingSource(
     private val api: RickAndMortyApi
 ) : PagingSource<Int, Character>() {

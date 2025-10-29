@@ -2,28 +2,29 @@ package com.geeks.rickmortyapp.presentation.mainUI
 
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.geeks.rickmortyapp.data.api.RickAndMortyApiService
-import com.geeks.rickmortyapp.data.repository.CharacterRepositoryImpl
-import com.geeks.rickmortyapp.data.pagging.CharacterPagingSource
 import com.geeks.rickmortyapp.databinding.ActivityMainBinding
-import com.geeks.rickmortyapp.domain.usecase.GetPagedCharactersUseCase
-import com.geeks.rickmortyapp.presentation.ui.CharacterPagingViewModel
-import com.geeks.rickmortyapp.presentation.ui.CharacterPagingViewModelFactory
+import com.geeks.rickmortyapp.data.repository.CharacterRepositoryImpl
+import com.geeks.rickmortyapp.data.api.RickAndMortyApiService
+import com.geeks.rickmortyapp.data.base.BaseActivity
+import com.geeks.rickmortyapp.presentation.ui.character.CharacterViewModelFactory
+import com.geeks.rickmortyapp.presentation.ui.character.CharacterViewModel
+import com.geeks.rickmortyapp.domain.usecase.GetAllCharactersUseCase
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private lateinit var adapter: CharacterPagingAdapter
+    private lateinit var adapter: CharacterAdapter
 
-    private val viewModel: CharacterPagingViewModel by viewModels {
-        CharacterPagingViewModelFactory(
-            GetPagedCharactersUseCase(
-                CharacterRepositoryImpl(RickAndMortyApiService.api).getCharacterPagingSource()
+    private val viewModel: CharacterViewModel by viewModels {
+        CharacterViewModelFactory(
+            GetAllCharactersUseCase(
+                CharacterRepositoryImpl(RickAndMortyApiService.api)
             )
         )
     }
@@ -33,20 +34,19 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupRecyclerView()
-        observePagedCharacters()
-    }
-
-    private fun setupRecyclerView() {
-        adapter = CharacterPagingAdapter()
+        adapter = CharacterAdapter()
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
-    }
 
-    private fun observePagedCharacters() {
-        lifecycleScope.launch {
-            viewModel.pagedCharacters.collectLatest { pagingData ->
+        lifecycleScope.launchWhenStarted {
+            viewModel.charactersFlow.collectLatest { pagingData ->
                 adapter.submitData(pagingData)
+            }
+        }
+
+        lifecycleScope.launchWhenStarted {
+            adapter.loadStateFlow.collect { loadStates ->
+                binding.progressBar.isVisible = loadStates.refresh is LoadState.Loading
             }
         }
     }

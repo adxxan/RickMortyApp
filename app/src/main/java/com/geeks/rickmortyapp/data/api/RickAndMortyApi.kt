@@ -8,9 +8,7 @@ import retrofit2.http.Query
 
 interface RickAndMortyApi {
     @GET("character")
-    suspend fun getAllCharacters(
-        @Query("page") page: Int
-    ): CharacterResponse
+    suspend fun getAllCharacters(@Query("page") page: Int): CharacterResponse
 
     @GET("character/{id}")
     suspend fun getCharacterById(@Path("id") id: Int): Character
