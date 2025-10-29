@@ -75,4 +75,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+
+    // Paging 3
+    implementation ("androidx.paging:paging-runtime-ktx:3.3.2")
 }

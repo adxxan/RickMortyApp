@@ -7,26 +7,26 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.geeks.rickmortyapp.data.api.RickAndMortyApiService
 import com.geeks.rickmortyapp.data.repository.CharacterRepositoryImpl
+import com.geeks.rickmortyapp.data.pagging.CharacterPagingSource
 import com.geeks.rickmortyapp.databinding.ActivityMainBinding
-import com.geeks.rickmortyapp.domain.usecase.GetAllCharactersUseCase
-import com.geeks.rickmortyapp.presentation.ui.character.CharacterViewModel
-import com.geeks.rickmortyapp.presentation.ui.character.CharacterViewModelFactory
+import com.geeks.rickmortyapp.domain.usecase.GetPagedCharactersUseCase
+import com.geeks.rickmortyapp.presentation.ui.CharacterPagingViewModel
+import com.geeks.rickmortyapp.presentation.ui.CharacterPagingViewModelFactory
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private lateinit var adapter: CharacterAdapter
+    private lateinit var adapter: CharacterPagingAdapter
 
-    private val viewModel: CharacterViewModel by viewModels {
-        CharacterViewModelFactory(
-            GetAllCharactersUseCase(
-                CharacterRepositoryImpl(RickAndMortyApiService.api)
+    private val viewModel: CharacterPagingViewModel by viewModels {
+        CharacterPagingViewModelFactory(
+            GetPagedCharactersUseCase(
+                CharacterRepositoryImpl(RickAndMortyApiService.api).getCharacterPagingSource()
             )
         )
     }
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,20 +34,19 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupRecyclerView()
-        observeCharacters()
-        viewModel.loadCharacters()
+        observePagedCharacters()
     }
 
     private fun setupRecyclerView() {
-        adapter = CharacterAdapter()
+        adapter = CharacterPagingAdapter()
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
     }
 
-    private fun observeCharacters() {
+    private fun observePagedCharacters() {
         lifecycleScope.launch {
-            viewModel.characters.collectLatest { list ->
-                adapter.submitList(list)
+            viewModel.pagedCharacters.collectLatest { pagingData ->
+                adapter.submitData(pagingData)
             }
         }
     }
